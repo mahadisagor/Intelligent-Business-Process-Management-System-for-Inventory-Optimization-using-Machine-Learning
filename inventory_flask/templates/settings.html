@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Settings</h2>
+<form method="post">
+  <div>
+    <label>Service Level</label>
+    <input type="number" step="0.01" name="service_level" value="{{ config.service_level }}" />
+  </div>
+  <div>
+    <label>Lead Time Days</label>
+    <input type="number" name="lead_time_days" value="{{ config.lead_time_days }}" />
+  </div>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

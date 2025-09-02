@@ -1,0 +1,2 @@
+mahadi: https://www.kaggle.com/datasets/suvroo/inventory-optimization-for-retail
+

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-store">
+    <title>{% block title %}Intelligent Inventory Optimisation System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% block extra_head %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Intelligent Inventory Optimisation System</h1>
+        <nav class="tab-nav">
+          <a href="#" data-tab="forecast" class="tab-link active">Forecasts</a>
+          <a href="#" data-tab="sales" class="tab-link">Sales</a>
+          <a href="#" data-tab="inventory" class="tab-link">Inventory</a>
+          <a href="#" data-tab="recommendations" class="tab-link">Recommendations</a>
+          <a href="#" data-tab="alerts" class="tab-link">Alerts</a>
+          <a href="#" data-tab="settings" class="tab-link">Upload/Settings</a>
+        </nav>
+      </header>
+
+      {# optional: show flash() messages #}
+      {% with msgs = get_flashed_messages() %}
+        {% if msgs %}
+        <div class="card" role="alert">
+          {% for m in msgs %}<div>{{ m }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+      <footer>
+        <small>Prototype for research/demo</small>
+      </footer>
+    </div>
+    {% block scripts %}{% endblock %}
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

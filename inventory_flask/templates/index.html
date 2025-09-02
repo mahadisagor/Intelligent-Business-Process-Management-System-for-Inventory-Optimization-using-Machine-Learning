@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="notReady" class="card" style="display:none;text-align:center;">Please upload your dataset</div>
+<div id="tab-forecast" class="tab-content visible">
+  <div class="card controls-row">
+    <label for="productSelect">Product</label>
+    <select id="productSelect"></select>
+    <label for="leadTime">Lead Time</label>
+    <input type="number" id="leadTime" min="0" value="7">
+    <label for="serviceLevel">Service Level %</label>
+    <input type="number" id="serviceLevel" min="50" max="99.9" value="95" step="0.1">
+    <label for="lookbackDays">Lookback Days</label>
+    <input type="number" id="lookbackDays" min="14" value="56">
+    <button class="btn" id="recalcSSBtn">Recalc Safety Stock</button>
+  </div>
+  <div class="card">
+    <h3>Demand Forecast</h3>
+    <div class="chart-panel"><canvas id="forecastChart"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Product Actions</h3>
+    <div id="productHeader" class="product-header"></div>
+    <div class="row">
+      <input type="number" id="sellQty" min="0" placeholder="Sell qty">
+      <button class="btn" id="sellBtn">Sell</button>
+      <input type="number" id="restockQty" min="0" placeholder="Restock qty">
+      <button class="btn" id="restockBtn">Restock</button>
+    </div>
+    <div id="snapshotInfo" class="muted"></div>
+    <ul id="activityList"></ul>
+  </div>
+</div>
+
+<div id="tab-sales" class="tab-content">
+  <div class="card">
+    <h3>Sales</h3>
+    <div class="chart-panel"><canvas id="salesChart"></canvas></div>
+  </div>
+</div>
+
+<div id="tab-inventory" class="tab-content">
+  <div class="card">
+    <button id="exportInventoryBtn" class="btn outline" style="float:right;">Export CSV</button>
+    <h3>Inventory</h3>
+    <div class="table-wrap">
+      <table id="inventoryTable">
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>Current Stock</th><th>Safety Stock</th><th>ROP</th><th>Recommended</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tab-recommendations" class="tab-content">
+  <div class="card">
+    <label><input type="checkbox" id="onlyAtRisk"> Only At-Risk</label>
+    <button id="exportRecsBtn" class="btn outline" style="float:right;">Export CSV</button>
+    <h3>Recommendations</h3>
+    <div class="table-wrap">
+      <table id="recsTable">
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>Current Stock</th><th>ROP</th><th>Recommended</th><th>At Risk</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="tab-alerts" class="tab-content">
+  <div class="card">
+    <button id="exportAlertsBtn" class="btn outline" style="float:right;">Create Restock Orders (CSV)</button>
+    <h3>Alerts</h3>
+    <ul id="alertsList"></ul>
+  </div>
+</div>
+
+<div id="tab-settings" class="tab-content">
+  <div class="card">
+    <h3>Upload Data</h3>
+    <a class="btn" href="/upload">Open upload wizard</a>
+  </div>
+</div>
+{% endblock %}

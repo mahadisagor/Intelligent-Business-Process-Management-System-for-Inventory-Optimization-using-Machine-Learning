@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="uploadPage" class="container">
+  <h2>Data Upload</h2>
+
+  <div id="inspectPanel">
+    <input type="file" id="fileInput" />
+    <button type="button" id="btnInspect" class="btn">Inspect</button>
+  </div>
+
+  <div id="mappingPanel" style="display:none">
+    <h3>Column Mapping</h3>
+    <div class="row">
+      <label>Date <select id="map_date"></select></label>
+      <label>Product <select id="map_product"></select></label>
+      <label>Quantity <select id="map_quantity"></select></label>
+    </div>
+    <div class="row">
+      <label>Name <select id="map_name"></select></label>
+      <label>Current Stock <select id="map_current_stock"></select></label>
+      <label>Safety Stock <select id="map_safety_stock"></select></label>
+    </div>
+    <div class="row">
+      <label>Lead Time <select id="map_lead_time"></select></label>
+      <label>Holding Cost <select id="map_holding_cost"></select></label>
+      <label>Ordering Cost <select id="map_ordering_cost"></select></label>
+    </div>
+    <div class="row">
+      <label>Category <select id="map_category"></select></label>
+      <label>Unit <select id="map_unit"></select></label>
+    </div>
+    <button type="button" id="btnProcess" class="btn" disabled>Process</button>
+  </div>
+
+  <div id="statusPanel" style="display:none">
+    <p id="statusText">Processing...</p>
+  </div>
+
+  <div id="successPanel" style="display:none">
+    <h3>Success</h3>
+    <p id="successInfo"></p>
+    <a href="/" class="btn">Dashboard</a>
+  </div>
+
+  <div id="errToast" class="text-danger" style="display:none"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const page = document.getElementById('uploadPage');
+  if (!page) return;
+  const fileInput = document.getElementById('fileInput');
+  const btnInspect = document.getElementById('btnInspect');
+  const btnProcess = document.getElementById('btnProcess');
+  const inspectPanel = document.getElementById('inspectPanel');
+  const mappingPanel = document.getElementById('mappingPanel');
+  const statusPanel = document.getElementById('statusPanel');
+  const successPanel = document.getElementById('successPanel');
+  const errToast = document.getElementById('errToast');
+
+  const fields = ['date','product','quantity','name','current_stock','safety_stock','lead_time','holding_cost','ordering_cost','category','unit'];
+
+  function showError(msg){
+    errToast.textContent = msg;
+    errToast.style.display = 'block';
+  }
+
+  btnInspect.addEventListener('click', async () => {
+    errToast.style.display = 'none';
+    const file = fileInput.files[0];
+    if (!file) { showError('No file selected'); return; }
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await fetch('/api/upload/inspect', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!data.ok) { showError(data.error || 'inspect failed'); return; }
+      fields.forEach(k => {
+        const sel = document.getElementById('map_' + k);
+        if (!sel) return;
+        sel.innerHTML = '';
+        if(['name','current_stock','safety_stock','lead_time','holding_cost','ordering_cost','category','unit'].includes(k)){
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '(ignore)';
+          sel.appendChild(opt);
+        }
+        data.columns.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c; o.textContent = c;
+          if (data.suggested_map && data.suggested_map[k] === c) o.selected = true;
+          sel.appendChild(o);
+        });
+      });
+      inspectPanel.style.display = 'none';
+      mappingPanel.style.display = '';
+      btnProcess.disabled = false;
+    } catch(err) {
+      showError('inspect failed');
+    }
+  });
+
+  btnProcess.addEventListener('click', async () => {
+    errToast.style.display = 'none';
+    const file = fileInput.files[0];
+    if (!file) { showError('No file selected'); return; }
+    const mapping = {};
+    fields.forEach(k => {
+      const v = document.getElementById('map_' + k).value;
+      if (v) mapping[k] = v;
+    });
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('mapping', JSON.stringify(mapping));
+    statusPanel.style.display = '';
+    statusPanel.querySelector('#statusText').textContent = 'Processing...';
+    try {
+      const res = await fetch('/api/upload/process', { method: 'POST', body: fd });
+      const ct = (res.headers.get('content-type')||'');
+      const payload = ct.includes('application/json') ? await res.json() : { ok:false, error: await res.text() };
+      statusPanel.style.display = 'none';
+      if (!payload.ok) { showError(payload.error || 'process failed'); return; }
+      successPanel.style.display = '';
+      document.getElementById('successInfo').textContent = `Processed ${payload.rows} rows`;
+      if (typeof loadProducts === 'function') { loadProducts(); }
+    } catch(err) {
+      statusPanel.style.display = 'none';
+      showError(err.message || String(err));
+    }
+  });
+});
+</script>
+{% endblock %}
+
